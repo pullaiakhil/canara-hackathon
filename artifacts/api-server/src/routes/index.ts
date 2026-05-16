@@ -7,6 +7,7 @@ import branchesRouter from "./branches";
 import proofsRouter from "./proofs";
 import reportsRouter from "./reports";
 import aiRouter from "./ai";
+import geminiRouter from "./gemini";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(branchesRouter);
 router.use(proofsRouter);
 router.use(reportsRouter);
 router.use(aiRouter);
+router.use(geminiRouter);
 
 export default router;

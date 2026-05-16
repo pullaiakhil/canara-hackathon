@@ -4,3 +4,5 @@ export * from "./tasks";
 export * from "./proofs";
 export * from "./reports";
 export * from "./ai_messages";
+export * from "./conversations";
+export * from "./messages";
