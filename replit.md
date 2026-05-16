@@ -1,10 +1,11 @@
-# [Project name]
+# RegulaX AI
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An autonomous compliance command center for Indian banking — manage RBI circulars, AML rules, KYC updates, audit tasks, branch risk, proofs, and AI-powered reporting from a single premium dashboard.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/regulax run dev` — run the frontend (port 20923)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -14,6 +15,7 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
+- Frontend: React + Vite, Tailwind CSS, shadcn/ui, Framer Motion, Recharts, wouter
 - API: Express 5
 - DB: PostgreSQL + Drizzle ORM
 - Validation: Zod (`zod/v4`), `drizzle-zod`
@@ -22,15 +24,33 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth for all contracts)
+- `lib/db/src/schema/` — Drizzle table definitions (regulations, branches, tasks, proofs, reports, ai_messages)
+- `artifacts/api-server/src/routes/` — Express route handlers (dashboard, regulations, tasks, branches, proofs, reports, ai)
+- `artifacts/regulax/src/pages/` — Frontend pages (login, dashboard, regulations, tasks, branches, proofs, reports, ai, settings)
+- `artifacts/regulax/src/components/layout/` — AppLayout, Sidebar, TopNav
+- `lib/api-client-react/src/generated/` — Generated React Query hooks (do not edit)
+- `lib/api-zod/src/generated/` — Generated Zod validation schemas (do not edit)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- OpenAPI-first: all API contracts defined in `openapi.yaml`, client hooks and Zod schemas are auto-generated via Orval
+- Route handlers are split by domain (dashboard, regulations, tasks, branches, proofs, reports, ai)
+- Dashboard metrics are computed on-the-fly from DB aggregates — no separate metrics table
+- AI assistant uses rule-based compliance responses (RBI/AML/KYC context-aware) — ready for Gemini/OpenAI integration
+- Affected teams on regulations stored as `text[]` in PostgreSQL
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Login landing page with animated background and RegulaX AI branding
+- Main dashboard with compliance score, trend chart (Recharts), AI suggestions, and activity feed
+- Regulations management with RBI/AML/KYC source tags, risk levels, and deadline tracking
+- Kanban task board with 5 columns (Pending, In Progress, Waiting Proof, Completed, Escalated)
+- Branch risk map with color-coded risk cards (safe/pending/critical) and compliance scores
+- Proof center for uploading and managing compliance evidence
+- Report generation (Audit Pack, Branch Report, Monthly Report, Executive Report)
+- AI Assistant chat interface with context-aware compliance guidance
+- Settings panel
 
 ## User preferences
 
@@ -38,7 +58,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- `/regulations/summary` and `/tasks/kanban` are fixed-path routes — must be registered BEFORE `/:id` param routes in Express to avoid shadowing
+- Run `pnpm --filter @workspace/api-spec run codegen` after any spec change before touching frontend or backend
+- Seed data is idempotent (uses `ON CONFLICT DO NOTHING`)
 
 ## Pointers
 
