@@ -10,12 +10,14 @@ import {
   Bot,
   Settings,
   LogOut,
-  Activity
+  Activity,
+  Shield,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { motion } from "framer-motion";
+import { useAuth } from "@/lib/auth-context";
 
-const navigation = [
+const officerNav = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Regulations", href: "/regulations", icon: FileText },
   { name: "Tasks", href: "/tasks", icon: CheckSquare },
@@ -28,6 +30,10 @@ const navigation = [
 
 export function Sidebar() {
   const [location] = useLocation();
+  const { user, logout } = useAuth();
+  const isAdmin = user?.role === "admin";
+
+  const navigation = officerNav;
 
   return (
     <div className="flex h-full w-64 flex-col border-r bg-card/50 backdrop-blur-xl">
@@ -47,6 +53,7 @@ export function Sidebar() {
             return (
               <Link key={item.name} href={item.href}>
                 <div
+                  data-testid={`nav-${item.name.toLowerCase().replace(/\s+/g, "-")}`}
                   className={cn(
                     "group relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
                     isActive
@@ -74,15 +81,53 @@ export function Sidebar() {
             );
           })}
         </nav>
+
+        {/* Admin Panel link — only visible to admin users */}
+        {isAdmin && (
+          <div className="mt-4 pt-4 border-t border-white/10">
+            <p className="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/60">
+              Administration
+            </p>
+            <Link href="/admin">
+              <div
+                data-testid="nav-admin-panel"
+                className={cn(
+                  "group relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
+                  location === "/admin"
+                    ? "text-white"
+                    : "text-muted-foreground hover:bg-white/5 hover:text-white"
+                )}
+              >
+                {location === "/admin" && (
+                  <motion.div
+                    layoutId="sidebar-active"
+                    className="absolute inset-0 rounded-lg bg-gradient-to-r from-violet-500/20 to-blue-500/20 border border-white/10"
+                    initial={false}
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <Shield
+                  className={cn(
+                    "relative z-10 h-5 w-5 transition-colors duration-200",
+                    location === "/admin" ? "text-violet-400" : "group-hover:text-violet-400"
+                  )}
+                />
+                <span className="relative z-10">Admin Panel</span>
+              </div>
+            </Link>
+          </div>
+        )}
       </ScrollArea>
 
       <div className="border-t p-4">
-        <Link href="/">
-          <div className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/5 hover:text-red-400">
-            <LogOut className="h-5 w-5" />
-            <span>Sign Out</span>
-          </div>
-        </Link>
+        <button
+          onClick={() => logout()}
+          className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/5 hover:text-red-400"
+          data-testid="button-signout"
+        >
+          <LogOut className="h-5 w-5" />
+          <span>Sign Out</span>
+        </button>
       </div>
     </div>
   );

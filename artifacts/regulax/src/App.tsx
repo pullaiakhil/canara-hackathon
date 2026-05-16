@@ -13,6 +13,8 @@ import Proofs from "./pages/proofs";
 import Reports from "./pages/reports";
 import AI from "./pages/ai";
 import Settings from "./pages/settings";
+import Admin from "./pages/admin";
+import { AuthProvider } from "./lib/auth-context";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +30,7 @@ function Router() {
       <Route path="/reports" component={Reports} />
       <Route path="/ai" component={AI} />
       <Route path="/settings" component={Settings} />
+      <Route path="/admin" component={Admin} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -40,12 +43,14 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
