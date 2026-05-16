@@ -38,6 +38,29 @@ export interface GeminiConversationWithMessages {
   messages: GeminiMessage[];
 }
 
+export interface UploadUrlRequest {
+  /** @minLength 1 */
+  name: string;
+  /** @minimum 1 */
+  size: number;
+  /** @minLength 1 */
+  contentType: string;
+}
+
+export interface UploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+}
+
+export interface ErrorEnvelope {
+  error: string;
+}
+
+export interface ProofAnalysis {
+  analysis: string;
+  proofId: number;
+}
+
 export interface GeminiError {
   error: string;
 }
@@ -446,12 +469,18 @@ export interface Proof {
   file_name: string;
   file_type: ProofFileType;
   /** @nullable */
+  file_path?: string | null;
+  /** @nullable */
+  file_size?: number | null;
+  /** @nullable */
   task_id?: number | null;
   /** @nullable */
   task_title?: string | null;
   uploaded_by: string;
   /** @nullable */
   description?: string | null;
+  /** @nullable */
+  gemini_analysis?: string | null;
   created_at: string;
 }
 
@@ -470,6 +499,8 @@ export interface ProofInput {
   /** @minLength 1 */
   file_name: string;
   file_type: ProofInputFileType;
+  file_path?: string;
+  file_size?: number;
   task_id?: number;
   uploaded_by: string;
   description?: string;

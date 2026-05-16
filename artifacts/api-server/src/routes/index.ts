@@ -8,10 +8,12 @@ import proofsRouter from "./proofs";
 import reportsRouter from "./reports";
 import aiRouter from "./ai";
 import geminiRouter from "./gemini";
+import storageRouter from "./storage";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(storageRouter);
 router.use(dashboardRouter);
 router.use(regulationsRouter);
 router.use(tasksRouter);

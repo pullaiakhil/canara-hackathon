@@ -11,6 +11,8 @@ export interface ProofInput {
   /** @minLength 1 */
   file_name: string;
   file_type: ProofInputFileType;
+  file_path?: string;
+  file_size?: number;
   task_id?: number;
   uploaded_by: string;
   description?: string;

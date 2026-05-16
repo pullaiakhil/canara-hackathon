@@ -12,11 +12,17 @@ export interface Proof {
   file_name: string;
   file_type: ProofFileType;
   /** @nullable */
+  file_path?: string | null;
+  /** @nullable */
+  file_size?: number | null;
+  /** @nullable */
   task_id?: number | null;
   /** @nullable */
   task_title?: string | null;
   uploaded_by: string;
   /** @nullable */
   description?: string | null;
+  /** @nullable */
+  gemini_analysis?: string | null;
   created_at: string;
 }

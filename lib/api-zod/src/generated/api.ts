@@ -460,10 +460,13 @@ export const ListProofsResponseItem = zod.object({
   "id": zod.number(),
   "file_name": zod.string(),
   "file_type": zod.enum(['screenshot', 'document', 'spreadsheet', 'pdf', 'other']),
+  "file_path": zod.string().nullish(),
+  "file_size": zod.number().nullish(),
   "task_id": zod.number().nullish(),
   "task_title": zod.string().nullish(),
   "uploaded_by": zod.string(),
   "description": zod.string().nullish(),
+  "gemini_analysis": zod.string().nullish(),
   "created_at": zod.string()
 })
 export const ListProofsResponse = zod.array(ListProofsResponseItem)
@@ -478,6 +481,8 @@ export const ListProofsResponse = zod.array(ListProofsResponseItem)
 export const CreateProofBody = zod.object({
   "file_name": zod.string().min(1),
   "file_type": zod.enum(['screenshot', 'document', 'spreadsheet', 'pdf', 'other']),
+  "file_path": zod.string().optional(),
+  "file_size": zod.number().optional(),
   "task_id": zod.number().optional(),
   "uploaded_by": zod.string(),
   "description": zod.string().optional()
@@ -515,6 +520,55 @@ export const GenerateReportBody = zod.object({
   "type": zod.enum(['audit_pack', 'branch_report', 'monthly_report', 'executive_report']),
   "branch_id": zod.number().optional(),
   "period": zod.string().optional()
+})
+
+
+/**
+ * @summary Request a presigned URL for file upload
+ */
+
+
+
+
+
+export const RequestUploadUrlBody = zod.object({
+  "name": zod.string().min(1),
+  "size": zod.number().min(1),
+  "contentType": zod.string().min(1)
+})
+
+export const RequestUploadUrlResponse = zod.object({
+  "uploadURL": zod.string().url(),
+  "objectPath": zod.string()
+})
+
+
+/**
+ * @summary Serve a public asset
+ */
+export const GetPublicObjectParams = zod.object({
+  "filePath": zod.coerce.string()
+})
+
+
+/**
+ * @summary Serve an object entity
+ */
+export const GetStorageObjectParams = zod.object({
+  "objectPath": zod.coerce.string()
+})
+
+
+/**
+ * @summary Analyze a proof document with Gemini AI
+ */
+export const AnalyzeProofParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const AnalyzeProofResponse = zod.object({
+  "analysis": zod.string(),
+  "proofId": zod.number()
 })
 
 
