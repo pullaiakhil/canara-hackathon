@@ -5,6 +5,33 @@
  * RegulaX AI – Compliance Command Center API
  * OpenAPI spec version: 0.1.0
  */
+export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
+
+
+export const NotificationType = {
+  deadline_approaching: 'deadline_approaching',
+  branch_critical: 'branch_critical',
+  task_escalated: 'task_escalated',
+  system: 'system',
+} as const;
+
+export interface Notification {
+  id: number;
+  type: NotificationType;
+  title: string;
+  message: string;
+  read: boolean;
+  /** @nullable */
+  related_task_id?: number | null;
+  /** @nullable */
+  related_branch_id?: number | null;
+  created_at: string;
+}
+
+export interface NotificationGenerateResult {
+  count: number;
+}
+
 export interface HealthStatus {
   status: string;
 }

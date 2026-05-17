@@ -7,6 +7,8 @@ servers:
   - url: /api
     description: Base API path
 tags:
+  - name: notifications
+    description: In-app notifications for compliance alerts
   - name: health
     description: Health operations
   - name: Storage
@@ -460,6 +462,81 @@ paths:
               schema:
                 $ref: "#/components/schemas/Report"
 
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List all notifications
+      responses:
+        "200":
+          description: List of notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+  /notifications/generate:
+    post:
+      operationId: generateNotifications
+      tags: [notifications]
+      summary: Generate notifications from current data state
+      responses:
+        "200":
+          description: Number of notifications created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationGenerateResult"
+  /notifications/read-all:
+    patch:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationGenerateResult"
+  /notifications/{id}/read:
+    patch:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a single notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+        "404":
+          description: Not found
+  /notifications/{id}:
+    delete:
+      operationId: deleteNotification
+      tags: [notifications]
+      summary: Dismiss a notification
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
   /storage/uploads/request-url:
     post:
       tags: [Storage]
@@ -714,6 +791,41 @@ paths:
 
 components:
   schemas:
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [deadline_approaching, branch_critical, task_escalated, system]
+        title:
+          type: string
+        message:
+          type: string
+        read:
+          type: boolean
+        related_task_id:
+          type: ["integer", "null"]
+        related_branch_id:
+          type: ["integer", "null"]
+        created_at:
+          type: string
+      required:
+        - id
+        - type
+        - title
+        - message
+        - read
+        - created_at
+    NotificationGenerateResult:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+        - count
+
     HealthStatus:
       type: object
       properties:

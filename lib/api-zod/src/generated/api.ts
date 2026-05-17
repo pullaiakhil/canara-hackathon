@@ -524,6 +524,65 @@ export const GenerateReportBody = zod.object({
 
 
 /**
+ * @summary List all notifications
+ */
+export const ListNotificationsResponseItem = zod.object({
+  "id": zod.number(),
+  "type": zod.enum(['deadline_approaching', 'branch_critical', 'task_escalated', 'system']),
+  "title": zod.string(),
+  "message": zod.string(),
+  "read": zod.boolean(),
+  "related_task_id": zod.number().nullish(),
+  "related_branch_id": zod.number().nullish(),
+  "created_at": zod.string()
+})
+export const ListNotificationsResponse = zod.array(ListNotificationsResponseItem)
+
+
+/**
+ * @summary Generate notifications from current data state
+ */
+export const GenerateNotificationsResponse = zod.object({
+  "count": zod.number()
+})
+
+
+/**
+ * @summary Mark all notifications as read
+ */
+export const MarkAllNotificationsReadResponse = zod.object({
+  "count": zod.number()
+})
+
+
+/**
+ * @summary Mark a single notification as read
+ */
+export const MarkNotificationReadParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const MarkNotificationReadResponse = zod.object({
+  "id": zod.number(),
+  "type": zod.enum(['deadline_approaching', 'branch_critical', 'task_escalated', 'system']),
+  "title": zod.string(),
+  "message": zod.string(),
+  "read": zod.boolean(),
+  "related_task_id": zod.number().nullish(),
+  "related_branch_id": zod.number().nullish(),
+  "created_at": zod.string()
+})
+
+
+/**
+ * @summary Dismiss a notification
+ */
+export const DeleteNotificationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+/**
  * @summary Request a presigned URL for file upload
  */
 
