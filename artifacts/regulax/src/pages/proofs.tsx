@@ -111,7 +111,7 @@ export default function Proofs() {
           file_path: objectPath,
           file_size: file.size,
           uploaded_by: "Ravi Sharma",
-          description: null,
+          description: undefined,
         },
       }, {
         onSuccess: () => {
@@ -201,7 +201,7 @@ export default function Proofs() {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
             { label: "Total Evidence", value: totalProofs, icon: <Shield className="h-5 w-5 text-blue-400" />, color: "from-blue-500/10 to-blue-600/5 border-blue-500/15" },
             { label: "Files Uploaded", value: withFiles, icon: <Upload className="h-5 w-5 text-emerald-400" />, color: "from-emerald-500/10 to-emerald-600/5 border-emerald-500/15" },

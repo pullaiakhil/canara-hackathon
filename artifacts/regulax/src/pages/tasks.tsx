@@ -6,12 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motion } from "framer-motion";
 import { Plus, Clock, AlertCircle } from "lucide-react";
-import { Task } from "@workspace/api-client-react/src/generated/api.schemas";
+import type { Task, KanbanBoard } from "@workspace/api-client-react";
 
 export default function Tasks() {
   const { data: board, isLoading } = useGetKanbanBoard();
 
-  const columns: { id: keyof typeof board, title: string, color: string }[] = [
+  const columns: { id: keyof KanbanBoard, title: string, color: string }[] = [
     { id: 'pending', title: 'Pending', color: 'bg-slate-500/20 text-slate-400 border-slate-500/20' },
     { id: 'in_progress', title: 'In Progress', color: 'bg-blue-500/20 text-blue-400 border-blue-500/20' },
     { id: 'waiting_proof', title: 'Waiting Proof', color: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/20' },
@@ -105,7 +105,7 @@ function TaskCard({ task }: { task: Task }) {
         {task.assignee ? (
           <div className="flex items-center gap-2">
             <div className="h-6 w-6 rounded-full bg-gradient-to-br from-blue-500 to-emerald-500 flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
-              {task.assignee.split(' ').map(n => n[0]).join('').substring(0, 2)}
+              {task.assignee.split(' ').map((n: string) => n[0]).join('').substring(0, 2)}
             </div>
             <span className="text-xs text-slate-300">{task.assignee}</span>
           </div>

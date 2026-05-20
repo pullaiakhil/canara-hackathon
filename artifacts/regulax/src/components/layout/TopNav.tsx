@@ -1,4 +1,4 @@
-import { Bell, Search } from "lucide-react";
+import { Bell, Search, Menu } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -62,12 +62,16 @@ function timeAgo(dateStr: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-export function TopNav() {
+interface TopNavProps {
+  onMenuClick?: () => void;
+}
+
+export function TopNav({ onMenuClick }: TopNavProps) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
 
   const { data: notifications } = useListNotifications({
-    query: { refetchInterval: 30000 },
+    query: { queryKey: getListNotificationsQueryKey(), refetchInterval: 30000 },
   });
   const generateNotifs = useGenerateNotifications();
   const markAllRead = useMarkAllNotificationsRead();
@@ -76,7 +80,6 @@ export function TopNav() {
 
   const unread = notifications?.filter((n) => !n.read).length ?? 0;
 
-  // Auto-generate notifications on mount
   useEffect(() => {
     generateNotifs.mutate(undefined, {
       onSuccess: () => {
@@ -105,9 +108,22 @@ export function TopNav() {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b bg-card/50 px-6 backdrop-blur-xl border-white/5">
-      <div className="flex w-full max-w-md items-center gap-2">
-        <div className="relative w-full">
+    <header className="flex h-16 shrink-0 items-center justify-between border-b bg-card/50 px-3 sm:px-6 backdrop-blur-xl border-white/5 gap-3">
+      {/* Left: hamburger (mobile) + search */}
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        {/* Hamburger — only on mobile */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="lg:hidden shrink-0 hover:bg-white/5"
+          onClick={onMenuClick}
+          aria-label="Open menu"
+        >
+          <Menu className="h-5 w-5 text-muted-foreground" />
+        </Button>
+
+        {/* Search — hidden on xs, visible sm+ */}
+        <div className="relative hidden sm:block w-full max-w-xs lg:max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             className="w-full bg-background/50 pl-9 border-white/10 focus-visible:ring-blue-500/50"
@@ -116,7 +132,8 @@ export function TopNav() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      {/* Right: bell + user */}
+      <div className="flex items-center gap-2 sm:gap-4 shrink-0">
         {/* Notification Bell */}
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
@@ -142,9 +159,10 @@ export function TopNav() {
               </AnimatePresence>
             </Button>
           </PopoverTrigger>
+
           <PopoverContent
             align="end"
-            className="w-[400px] p-0 bg-slate-900 border-white/10 shadow-2xl shadow-black/40"
+            className="w-[calc(100vw-2rem)] max-w-[400px] p-0 bg-slate-900 border-white/10 shadow-2xl shadow-black/40"
             sideOffset={8}
           >
             {/* Header */}
@@ -162,18 +180,18 @@ export function TopNav() {
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-xs text-muted-foreground hover:text-white hover:bg-white/5 gap-1"
+                  className="h-7 text-xs text-muted-foreground hover:text-white hover:bg-white/5 gap-1 px-2"
                   onClick={handleMarkAllRead}
                   data-testid="button-mark-all-read"
                 >
                   <CheckCheck className="h-3.5 w-3.5" />
-                  Mark all read
+                  <span className="hidden sm:inline">Mark all read</span>
                 </Button>
               )}
             </div>
 
-            {/* Notification List */}
-            <ScrollArea className="max-h-[420px]">
+            {/* List */}
+            <ScrollArea className="max-h-[60vh] sm:max-h-[420px]">
               {!notifications || notifications.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 gap-3">
                   <div className="p-3 rounded-full bg-white/5 border border-white/8">
@@ -192,8 +210,8 @@ export function TopNav() {
                           initial={{ opacity: 0, y: -6 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, x: 20, transition: { duration: 0.15 } }}
-                          className={`group relative flex gap-3 px-4 py-3.5 transition-colors hover:bg-white/3 cursor-default ${
-                            !notif.read ? "bg-white/2" : ""
+                          className={`group relative flex gap-3 px-4 py-3.5 transition-colors hover:bg-white/[0.03] cursor-default ${
+                            !notif.read ? "bg-white/[0.02]" : ""
                           }`}
                           onClick={() => !notif.read && handleMarkRead(notif.id)}
                           data-testid={`notification-${notif.id}`}
@@ -203,14 +221,14 @@ export function TopNav() {
                             <span className={`absolute left-1.5 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full ${cfg.dot}`} />
                           )}
 
-                          {/* Type icon */}
+                          {/* Icon */}
                           <div className={`mt-0.5 shrink-0 p-1.5 rounded-lg border ${cfg.bg} ${cfg.color}`}>
                             {cfg.icon}
                           </div>
 
                           {/* Content */}
                           <div className="flex-1 min-w-0">
-                            <p className={`text-sm font-medium leading-tight ${notif.read ? "text-slate-400" : "text-white"}`}>
+                            <p className={`text-sm font-medium leading-tight truncate ${notif.read ? "text-slate-400" : "text-white"}`}>
                               {notif.title}
                             </p>
                             <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed line-clamp-2">
@@ -219,7 +237,7 @@ export function TopNav() {
                             <p className="text-[10px] text-slate-500 mt-1.5">{timeAgo(notif.created_at)}</p>
                           </div>
 
-                          {/* Dismiss button */}
+                          {/* Dismiss */}
                           <button
                             onClick={(e) => { e.stopPropagation(); handleDelete(notif.id); }}
                             className="shrink-0 mt-0.5 h-6 w-6 flex items-center justify-center rounded opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white/10 text-muted-foreground hover:text-white"
@@ -245,9 +263,7 @@ export function TopNav() {
                   variant="ghost"
                   size="sm"
                   className="h-6 text-[11px] text-muted-foreground hover:text-red-400 hover:bg-red-500/10 px-2"
-                  onClick={() => {
-                    notifications.forEach((n) => handleDelete(n.id));
-                  }}
+                  onClick={() => notifications.forEach((n) => handleDelete(n.id))}
                 >
                   Clear all
                 </Button>
@@ -256,15 +272,16 @@ export function TopNav() {
           </PopoverContent>
         </Popover>
 
-        <div className="h-8 w-px bg-border" />
+        {/* Divider — hidden on mobile */}
+        <div className="hidden sm:block h-8 w-px bg-border" />
 
-        {/* User */}
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col items-end">
+        {/* User — avatar always shown, name hidden on xs */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="hidden sm:flex flex-col items-end">
             <span className="text-sm font-medium leading-none">Ravi Sharma</span>
             <span className="text-xs text-muted-foreground">Chief Compliance Officer</span>
           </div>
-          <Avatar className="h-9 w-9 border border-white/10">
+          <Avatar className="h-8 w-8 sm:h-9 sm:w-9 border border-white/10 shrink-0">
             <AvatarImage src="https://i.pravatar.cc/150?u=ravi" />
             <AvatarFallback>RS</AvatarFallback>
           </Avatar>
